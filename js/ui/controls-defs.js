@@ -7,6 +7,11 @@ export function kbd(key) {
   return `<span class="ctrl-kbd"><kbd>${key}</kbd></span>`;
 }
 
+/** Полная подпись для ПК и короткая для узкого дока на телефоне. */
+export function lbl(full, short) {
+  return `<span class="lbl-full">${full}</span><span class="lbl-short">${short}</span>`;
+}
+
 // def: { id, cls, act, title? }
 export const BTN_DEFS = [
   { id: 'ready', cls: 'btn btn--primary', act: 'bet.ready' },
@@ -32,23 +37,23 @@ export const BTN_DEFS = [
 
 export const LABELS = {
   ready: 'Готов',
-  repeat: `Повторить${kbd('Пробел')}`,
-  doubleBet: 'Удвоить ставку',
-  undo: 'Снять последнюю',
+  repeat: lbl(`Повторить${kbd('Пробел')}`, 'Повтор'),
+  doubleBet: lbl('Удвоить ставку', 'Удвоить'),
+  undo: lbl('Снять последнюю', 'Снять'),
   clear: 'Очистить',
   skip: 'Пропустить',
-  hit: `Взять${kbd('H')}`,
-  stand: `Хватить${kbd('S')}`,
-  double: `Удвоить${kbd('D')}`,
-  split: `Разделить${kbd('P')}`,
-  surrender: `Сдаться${kbd('R')}`,
-  reveal: 'Открыть карту',
+  hit: lbl(`Взять${kbd('H')}`, 'Взять'),
+  stand: lbl(`Хватить${kbd('S')}`, 'Хватить'),
+  double: lbl(`Удвоить${kbd('D')}`, 'Удвоить'),
+  split: lbl(`Разделить${kbd('P')}`, 'Сплит'),
+  surrender: lbl(`Сдаться${kbd('R')}`, 'Сдаться'),
+  reveal: lbl('Открыть карту', 'Открыть'),
   insYes: 'Да',
   insNo: 'Нет',
-  loan: 'Занять 1\u202F000',
-  repay: 'Погасить долг',
-  sit: 'Сесть за стол',
-  standUp: 'Встать из-за стола',
+  loan: lbl('Занять 1\u202F000', 'Занять'),
+  repay: lbl('Погасить долг', 'Погасить'),
+  sit: lbl('Сесть за стол', 'Сесть'),
+  standUp: lbl('Встать из-за стола', 'Встать'),
   continue: 'Продолжить',
 };
 

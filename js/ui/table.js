@@ -77,14 +77,25 @@ export function renderTable(app, els) {
   // ----- места -----
   const seated = players.filter((p) => p.seat !== null);
   let seatsHtml = '';
+  let bottomHtml = '';
   for (let seat = 0; seat < 6; seat++) {
     const p = seated.find((x) => x.seat === seat);
     if (!p) continue;
     const slot = seatSlot(seat, mySeat);
-    seatsHtml += renderSeat(app, p, slot);
+    const html = renderSeat(app, p, slot);
+    if (slot === 'bottom') bottomHtml += html;
+    else seatsHtml += html;
   }
-  if (setHtml(els.seats, 'seats', seatsHtml)) {
-    // места обновились: перерисовываем (innerHTML), хуки навешиваются делегированием в main
+  // «своё» место живёт отдельно: на телефоне оно крупно внизу, на ПК — display: contents
+  setHtml(els.seats, 'seats', seatsHtml);
+  if (els.seatMe) setHtml(els.seatMe, 'seatMe', bottomHtml);
+  // число сидящих за столом — для компактной раскладки телефона (см. css/table.css)
+  const gameEl = els.seats.closest('.game');
+  if (gameEl) {
+    const count = String(seated.length);
+    if (gameEl.dataset.seats !== count) gameEl.dataset.seats = count;
+    const crowd = seated.length > 1 ? '1' : '0';
+    if (gameEl.dataset.crowd !== crowd) gameEl.dataset.crowd = crowd;
   }
   // ----- шуз -----
   const si = snap.shoeInfo;

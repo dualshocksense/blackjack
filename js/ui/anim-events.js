@@ -9,8 +9,11 @@ const STEP_MS = 180;
 const REVEAL_FLIGHT_MS = 560;
 
 function findSeat(els, id) {
-  if (!els.seats || !id) return null;
-  const seats = els.seats.querySelectorAll('.seat');
+  if ((!els.seats && !els.seatMe) || !id) return null;
+  const seats = [
+    ...(els.seats ? els.seats.querySelectorAll('.seat') : []),
+    ...(els.seatMe ? els.seatMe.querySelectorAll('.seat') : []),
+  ];
   for (const s of seats) if (s.dataset.playerId === id) return s;
   return null;
 }

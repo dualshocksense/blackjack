@@ -137,7 +137,11 @@ function bindGame(flow) {
   byId('btn-help').addEventListener('click', () => { sound.unlock(); openRulesModal(); });
   byId('btn-settings').addEventListener('click', () => {
     sound.unlock();
-    openSettingsModal(app, { onApply: (draft) => { applySettings(draft); sound.play('click'); } });
+    openSettingsModal(app, {
+      onApply: (draft) => { applySettings(draft); sound.play('click'); },
+      onOpenTokens: () => openTokensModal(app),
+      onOpenSeal: () => openSealModal(app),
+    });
   });
   byId('btn-tokens').addEventListener('click', () => { sound.unlock(); openTokensModal(app); });
   byId('btn-seal').addEventListener('click', () => { sound.unlock(); openSealModal(app); });

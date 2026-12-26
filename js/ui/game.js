@@ -40,6 +40,7 @@ export function initGame(app, hooks = {}) {
     dealerValue: byId('dealer-value'),
     dealerZone: byId('dealer-zone'),
     seats: byId('seats'),
+    seatMe: byId('seat-me'),
     shoe: byId('shoe'),
     shoeCount: byId('shoe-count'),
     tableLimits: byId('table-limits'),
@@ -75,7 +76,7 @@ export function initGame(app, hooks = {}) {
     sendReact: (name, to) => sendReact(name, to),
     onOpenChange: (open) => { if (!open) byId('btn-chat')?.focus(); },
   });
-  controls.bindPeek(els.seats);
+  controls.bindPeek(byId('table-felt'));
 
   /* ======================= звук и оформление ======================= */
 
@@ -131,7 +132,9 @@ export function initGame(app, hooks = {}) {
     const pv = app.privateView;
     const peek = pv && pv.peek;
     if (!peek) return;
-    const hand = els.seats.querySelector(`.seat--self .hand[data-hand="${Number(peek.hand) || 0}"]`);
+    const selector = `.seat--self .hand[data-hand="${Number(peek.hand) || 0}"]`;
+    const hand = (els.seatMe && els.seatMe.querySelector(selector))
+      || els.seats.querySelector(selector);
     if (!hand) return;
     const cards = hand.querySelectorAll('.card');
     const card = cards[cards.length - 1];

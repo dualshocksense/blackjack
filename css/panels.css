@@ -40,7 +40,7 @@
 .modal-title { font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); line-height: 1.2; }
 .modal-close {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 44px; height: 44px; margin: -8px -10px -8px 0;
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px; flex: 0 0 auto; margin: -8px -10px -8px 0;
   border: 0; border-radius: 9px; background: transparent; color: var(--ink-soft);
 }
 .modal-close:hover { background: rgba(30, 22, 19, 0.08); color: var(--ink); }
@@ -78,7 +78,8 @@
 
 /* настройки */
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s2) 0; border-bottom: 1px solid rgba(30, 22, 19, 0.09); }
-.settings-row:last-child { border-bottom: 0; }
+.settings-row:last-of-type { border-bottom: 0; }
+.settings-more { display: none; }
 .settings-row .settings-text { display: flex; flex-direction: column; gap: 2px; }
 .settings-row .settings-text small { color: var(--ink-soft); font-size: 0.8rem; }
 .switch { position: relative; flex: 0 0 auto; width: 52px; height: 32px; border-radius: 999px; border: 1px solid rgba(30, 22, 19, 0.35); background: #D3C9B6; padding: 0; transition: background var(--t-fast); }
@@ -163,12 +164,63 @@
   .chat-drawer {
     left: 0; right: 0; bottom: 0; top: auto;
     width: 100%;
-    max-height: 76dvh;
+    max-height: 82dvh;
     border-radius: 18px 18px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
     animation: chat-up 0.24s ease-out both;
   }
   @keyframes chat-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+/* телефон: все элементы чата — с сенсорными целями ≥44px; нижние блоки не сжимаются,
+   лента сообщений занимает остаток и прокручивается, быстрые фразы листаются вбок одной строкой */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 540px) and (max-width: 1000px) {
+  .chat-drawer > * { flex: 0 0 auto; }
+  .chat-head { padding: 4px 6px 4px var(--s4); }
+  .chat-head .icon-btn { width: 44px; height: 44px; }
+  .chat-messages { flex: 1 1 160px; min-height: 120px; padding: var(--s2) var(--s4); }
+  .chat-msg { font-size: 0.9rem; }
+  .chat-msg-mute { min-height: 44px; padding: 0 10px; font-size: 0.78rem; }
+  .chat-reactions { gap: 2px; padding: 4px var(--s3); }
+  .chat-reactions .react-btn { width: 44px; height: 44px; }
+  .chat-target { gap: var(--s2); padding: 4px var(--s4); }
+  .chat-target select { min-height: 44px; font-size: 0.88rem; }
+  .chat-form { padding: 4px var(--s4); }
+  .chat-form input { min-height: 44px; }
+  .chat-form .btn { min-height: 44px; padding: 0 14px; }
+  .chat-quick { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 4px var(--s4) var(--s3); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chat-quick::-webkit-scrollbar { display: none; }
+  .chat-quick button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 0 14px; font-size: 0.84rem; }
+}
+
+/* на телефоне настройки и чат подстраиваются под узкий экран */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 540px) and (max-width: 1000px) {
+  .modal-head { padding: var(--s3) var(--s4) var(--s2); }
+  .modal-body { padding: var(--s3) var(--s4) var(--s4); gap: var(--s3); }
+  .modal-foot { padding: var(--s2) var(--s4) var(--s3); }
+  .settings-row { flex-wrap: wrap; gap: var(--s2) var(--s3); }
+  .settings-row .swatches { justify-content: flex-start; }
+  .switch-row input[type="range"] { width: 110px; }
+  .settings-more { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .settings-more .btn { flex: 1 1 132px; min-height: 44px; padding: 0 10px; font-size: 0.86rem; }
+}
+
+/* телефон горизонтально: чат выезжает справа, а не снизу */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1000px) {
+  .chat-drawer {
+    left: auto;
+    right: 8px;
+    top: 8px;
+    bottom: 8px;
+    width: min(320px, 74vw);
+    max-height: none;
+    border-radius: 16px;
+    padding-bottom: 0;
+    animation: chat-in 0.22s ease-out both;
+  }
+  .chat-head, .chat-reactions, .chat-target, .chat-form { padding-top: 2px; padding-bottom: 2px; }
+  .chat-quick { padding-top: 2px; padding-bottom: 6px; }
+  .chat-messages { flex: 1 1 60px; min-height: 44px; }
 }
 
 /* ============ Чек вечера ============ */

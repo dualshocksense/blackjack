@@ -26,7 +26,7 @@ function swatchChipset(set, unlocked) {
   </button>`;
 }
 
-export function openSettingsModal(app, { onApply }) {
+export function openSettingsModal(app, { onApply, onOpenTokens, onOpenSeal } = {}) {
   const unlocked = unlockedRewards(app.profile.achievements);
   const draft = {
     back: unlocked.backs.has(app.settings.back) ? app.settings.back : 'classic',
@@ -58,6 +58,10 @@ export function openSettingsModal(app, { onApply }) {
       <div class="settings-text"><b>Набор фишек</b><small>Цвета фишек на столе и в доке</small></div>
       <div class="swatches" id="set-chipsets">${chipSwatches}</div>
     </div>
+    <div class="settings-more">
+      <button type="button" class="btn" data-settings-tokens>Жетоны и серии</button>
+      <button type="button" class="btn" data-settings-seal>Печать шуза</button>
+    </div>
     <p class="settings-note">Закрытые награды открываются за жетоны: загляните в раздел «Жетоны и серии».</p>`;
 
   return openModal({
@@ -81,6 +85,16 @@ export function openSettingsModal(app, { onApply }) {
         if (chip && !chip.disabled) { draft.chipset = chip.dataset.chipsetOpt; paint(); return; }
         if (e.target.closest('#set-sound')) { draft.sound = !draft.sound; paint(); return; }
         if (e.target.closest('#set-trainer')) { draft.trainer = !draft.trainer; paint(); return; }
+        if (e.target.closest('[data-settings-tokens]')) {
+          close();
+          if (typeof onOpenTokens === 'function') onOpenTokens();
+          return;
+        }
+        if (e.target.closest('[data-settings-seal]')) {
+          close();
+          if (typeof onOpenSeal === 'function') onOpenSeal();
+          return;
+        }
         if (e.target.closest('[data-settings-save]')) {
           onApply({ ...draft });
           close();

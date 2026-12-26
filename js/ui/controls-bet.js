@@ -11,6 +11,7 @@ export function renderBetRow(ctx, snap, me, pd, editable) {
   const { app, ui, el, chipBtns, setSum, setHint } = ctx;
   const show = !!editable;
   el.betRow.hidden = !show;
+  el.tray.hidden = !show;
   // выбор цели
   const targetValid = ui.target === 'main'
     || ((ui.target === 'pp' || ui.target === 'p3') && pd && pd.main > 0)
@@ -23,14 +24,16 @@ export function renderBetRow(ctx, snap, me, pd, editable) {
   }
 
   // сумма ставки
+  let betEmpty = true;
   if (pd) {
     const bits = [];
-    if (pd.main > 0) bits.push(`${chipStackMarkup(pd.main, 'sm')}<span>${fmt(pd.main)}</span>`);
+    if (pd.main > 0) { bits.push(`${chipStackMarkup(pd.main, 'sm')}<span>${fmt(pd.main)}</span>`); betEmpty = false; }
     else bits.push('<small>Основная ставка не сделана</small>');
-    if (pd.pp > 0) bits.push(`<small>Пара ${fmt(pd.pp)}</small>`);
-    if (pd.p3 > 0) bits.push(`<small>21+3 ${fmt(pd.p3)}</small>`);
+    if (pd.pp > 0) { bits.push(`<small>Пара ${fmt(pd.pp)}</small>`); betEmpty = false; }
+    if (pd.p3 > 0) { bits.push(`<small>21+3 ${fmt(pd.p3)}</small>`); betEmpty = false; }
     setSum(bits.join(' '));
   } else setSum('');
+  el.sum.dataset.empty = betEmpty ? '1' : '0';
 
   // за спиной
   const others = [];

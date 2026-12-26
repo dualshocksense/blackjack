@@ -2,7 +2,7 @@
 // Вынесено из controls.js; createRender возвращает render(app).
 
 import { fmt, signed, escapeHtml } from './table.js';
-import { CHIP_DENOMS, LABELS, kbd } from './controls-defs.js';
+import { CHIP_DENOMS, LABELS, kbd, lbl } from './controls-defs.js';
 import { renderBetRow } from './controls-bet.js';
 
 function sameRank(cards) {
@@ -81,12 +81,12 @@ export function createRender(ctx) {
   function renderBank(legal, me) {
     const canLoan = phaseAllows(legal, 'loan') && me && me.seat !== null;
     const canRepay = phaseAllows(legal, 'repay') && me && me.seat !== null;
-    setBtn('loan', { show: !!canLoan, enabled: true, label: LABELS.loan, title: 'Взять 1\u202F000 фишек в долг у заведения' });
+    setBtn('loan', { show: !!canLoan, enabled: true, label: lbl('Занять 1\u202F000', 'Занять'), title: 'Взять 1\u202F000 фишек в долг у заведения' });
     const repaySum = me ? Math.min(me.bankroll, me.debt) : 0;
     setBtn('repay', {
       show: !!canRepay,
       enabled: repaySum > 0,
-      label: repaySum > 0 ? `Погасить долг · ${fmt(repaySum)}` : LABELS.repay,
+      label: repaySum > 0 ? lbl(`Погасить долг · ${fmt(repaySum)}`, `Погасить · ${fmt(repaySum)}`) : LABELS.repay,
       title: 'Вернуть заведению часть долга из банка',
     });
     return canLoan || canRepay;
@@ -134,13 +134,13 @@ export function createRender(ctx) {
     if (phase === 'lobby') {
       setWait(isSeated ? (me && me.isHost ? 'Нажмите «Начать игру» на сукне, когда все займут места.' : 'Ждём, когда ведущий начнёт игру.') : 'Стол ещё не начал игру. Можно занять место.');
       if (freeSeat !== null) {
-        setBtn('sit', { show: true, enabled: true, label: `Сесть за место №${freeSeat + 1}`, primary: true });
+        setBtn('sit', { show: true, enabled: true, label: lbl(`Сесть за место №${freeSeat + 1}`, `Сесть за №${freeSeat + 1}`), primary: true });
       }
       renderBank(legal, me);
       setBtn('standUp', { show: false });
     } else if (phase === 'betting') {
       if (iAmSpectator) {
-        if (freeSeat !== null) setBtn('sit', { show: true, enabled: true, label: `Сесть за место №${freeSeat + 1}`, primary: true });
+        if (freeSeat !== null) setBtn('sit', { show: true, enabled: true, label: lbl(`Сесть за место №${freeSeat + 1}`, `Сесть за №${freeSeat + 1}`), primary: true });
         setWait('Вы смотрите за столом. Сядьте до раздачи — и получите карты.');
       } else if (pd && pd.ready) {
         const waiting = snap.players.filter((p) => p.seat !== null && p.id !== app.myId && snap.pending[p.id] && !snap.pending[p.id].ready && !snap.pending[p.id].skipped);
@@ -162,7 +162,7 @@ export function createRender(ctx) {
         });
         const lb = me.lastBet || { main: 0 };
         const canRepeat = phaseAllows(legal, 'bet.repeat');
-        setBtn('repeat', { show: lb.main > 0, enabled: canRepeat, label: `Повторить${lb.main > 0 ? ' ' + fmt(lb.main) : ''}${kbd('Пробел')}`, title: 'Повторить прошлую ставку' });
+        setBtn('repeat', { show: lb.main > 0, enabled: canRepeat, label: lbl(`Повторить${lb.main > 0 ? ' ' + fmt(lb.main) : ''}${kbd('Пробел')}`, `Повтор${lb.main > 0 ? ' ' + fmt(lb.main) : ''}`), title: 'Повторить прошлую ставку' });
         setBtn('doubleBet', { show: true, enabled: phaseAllows(legal, 'bet.double'), title: 'Удвоить основную ставку' });
         setBtn('undo', { show: true, enabled: phaseAllows(legal, 'bet.undo'), title: 'Снять последнюю фишку с основной ставки' });
         setBtn('clear', { show: true, enabled: phaseAllows(legal, 'bet.clear'), title: 'Вернуть все фишки в банк' });
@@ -179,12 +179,12 @@ export function createRender(ctx) {
       if (ins && (!pr || !round.insuranceDone[app.myId])) {
         if (ins.kind === 'evenMoney') {
           setWait(`У вас блэкджек. Взять равные деньги ${fmt(ins.amount)} сразу или рискнуть ради 3:2?`);
-          setBtn('insYes', { show: true, enabled: true, label: `Равные деньги · ${fmt(ins.amount)}`, primary: true, title: 'Забрать выплату 1:1, не дожидаясь карты дилера' });
-          setBtn('insNo', { show: true, enabled: true, label: 'Играть за 3:2', title: 'Оставить блэкджек: выплата 3:2, если у дилера нет блэкджека' });
+          setBtn('insYes', { show: true, enabled: true, label: lbl(`Равные деньги · ${fmt(ins.amount)}`, `Равные · ${fmt(ins.amount)}`), primary: true, title: 'Забрать выплату 1:1, не дожидаясь карты дилера' });
+          setBtn('insNo', { show: true, enabled: true, label: lbl('Играть за 3:2', 'За 3:2'), title: 'Оставить блэкджек: выплата 3:2, если у дилера нет блэкджека' });
         } else {
           const afford = ins.affordable !== false;
           setWait(`У дилера туз. Страховка стоит ${fmt(ins.amount)} фишек и платит 2:1, если у дилера блэкджек.`);
-          setBtn('insYes', { show: true, enabled: afford, label: `Застраховаться · ${fmt(ins.amount)}`, primary: true, title: afford ? 'Поставить страховку' : 'Не хватает фишек на страховку' });
+          setBtn('insYes', { show: true, enabled: afford, label: lbl(`Застраховаться · ${fmt(ins.amount)}`, `Страховка · ${fmt(ins.amount)}`), primary: true, title: afford ? 'Поставить страховку' : 'Не хватает фишек на страховку' });
           setBtn('insNo', { show: true, enabled: true, label: 'Без страховки', title: 'Отказаться от страховки' });
         }
         setHint('Страховка — половина вашей ставки. Она выигрывает только при блэкджеке дилера.');
@@ -200,7 +200,7 @@ export function createRender(ctx) {
       if (myTurn) {
         if (pv.peek) {
           setWait('Карта после удвоения лежит рубашкой вверх. Потяните её за уголок — или откройте кнопкой.');
-          setBtn('reveal', { show: true, enabled: true, label: 'Открыть карту', primary: true, title: 'Открыть карту после удвоения' });
+          setBtn('reveal', { show: true, enabled: true, label: lbl('Открыть карту', 'Открыть'), primary: true, title: 'Открыть карту после удвоения' });
           setHint('Через 5 секунд карта откроется сама. Можно открыть раньше.');
         } else {
           setBtn('hit', { show: true, enabled: phaseAllows(legal, 'hit') });

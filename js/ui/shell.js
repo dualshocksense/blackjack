@@ -232,12 +232,19 @@ export function renderTopbar(app) {
   const room = byId('room-chip');
   const mid = byId('topbar-status');
   if (!inv || !chat || !room || !mid) return;
+  const game = byId('game');
+  if (game) game.dataset.mode = app.mode || '';
   const connected = app.mode === 'host' || app.mode === 'client';
   inv.hidden = !connected;
   chat.hidden = !connected;
   const code = app.snapshot ? app.snapshot.code : app.code;
   room.hidden = !connected || !code;
   room.textContent = connected && code ? code : '';
+  const connStatus = app.conn ? app.conn.status : '';
+  const alert = (app.mode === 'host' && connStatus === 'reconnecting')
+    || (app.mode === 'client' && connStatus !== 'connected');
+  mid.dataset.alert = alert ? '1' : '0';
+  if (game) game.dataset.alert = alert ? '1' : '0';
   let text = '';
   if (app.mode === 'local') text = 'Одиночная игра · без сети';
   else if (app.mode === 'host') {

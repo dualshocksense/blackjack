@@ -142,6 +142,7 @@ export function renderSeat(app, player, slot) {
   if (isMe) classes.push('seat--self');
   if (isActive) classes.push('seat--active');
   if (!player.connected) classes.push('seat--offline');
+  if (pr && pr.hands.length > 1) classes.push('seat--multi');
 
   return `<div class="${classes.join(' ')}" data-seat="${player.seat}" data-player-id="${escapeHtml(player.id)}" data-slot="${slot}">
     <div class="seat-head">
