@@ -1,0 +1,1 @@
+{ "name": "blackjack-club", "private": true, "type": "module", "version": "1.0.0", "description": "Блэкджек на 1–6 игроков: офлайн и по сети через WebRTC", "scripts": { "test": "node --test tests/" } }

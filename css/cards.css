@@ -1,0 +1,228 @@
+/* ============ Карты ============ */
+.cards-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+  --card-w: 78px;
+  --card-h: calc(var(--card-w) * 1.4);
+}
+
+.card {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--card-w);
+  height: var(--card-h);
+  perspective: 900px;
+  margin-left: calc(var(--card-w) * -0.42);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.card:first-child { margin-left: 0; }
+
+.card-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform var(--t-slow) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.card--down .card-inner { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-card);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(30, 22, 19, 0.28), var(--shadow-card);
+  background: var(--paper);
+}
+.card-face svg { display: block; width: 100%; height: 100%; }
+.card-face--back { transform: rotateY(180deg); background: var(--paper); }
+
+.card--down { cursor: default; }
+
+/* масть и ранг: currentColor внутри SVG */
+.card-red { color: #C8372D; }
+.card-black { color: #1E1613; }
+.card-face--front { color: #1E1613; }
+
+/* рубашки */
+.card-face--back svg .back-base { fill: #8E2B25; }
+.card[data-back="emerald"] .card-face--back svg .back-base { fill: #12474A; }
+.card[data-back="midnight"] .card-face--back svg .back-base { fill: #1F2B3A; }
+.card[data-back="ivory"] .card-face--back svg .back-base { fill: #D8CBB4; }
+.card[data-back="charcoal"] .card-face--back svg .back-base { fill: #262220; }
+.card-face--back svg .back-line { stroke: #F7F7F2; stroke-opacity: 0.42; }
+.card[data-back="ivory"] .card-face--back svg .back-line { stroke: #4A3528; stroke-opacity: 0.55; }
+.card-face--back svg .back-frame { stroke: #F7F7F2; stroke-opacity: 0.8; }
+.card[data-back="ivory"] .card-face--back svg .back-frame { stroke: #4A3528; stroke-opacity: 0.85; }
+.card-face--back svg .back-medallion { fill: #F7F7F2; fill-opacity: 0.14; stroke: #F7F7F2; stroke-opacity: 0.7; }
+.card[data-back="ivory"] .card-face--back svg .back-medallion { fill: #4A3528; fill-opacity: 0.1; stroke: #4A3528; }
+
+/* карта, которую отгибает владелец после удвоения */
+.card--peek { touch-action: none; cursor: grab; }
+.card--peek .card-face--back { transform: rotateY(180deg); }
+.card--peek.card--down .card-inner { transform: rotateY(180deg) rotateZ(var(--peek-rot, 0deg)); }
+.card--peek-hint { animation: peek-hint 1.6s ease-in-out infinite; }
+.card--peek-hint .card-face--back::after {
+  content: '';
+  position: absolute;
+  right: 0; bottom: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 0 0 22px 22px;
+  border-color: transparent transparent rgba(247, 247, 242, 0.75) transparent;
+  filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, 0.4));
+}
+@keyframes peek-hint {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(-3deg) translateY(-2px); }
+}
+
+/* ожидание чужого «загиба» */
+.card--peek-wait .card-face--back::after {
+  content: '';
+  position: absolute;
+  right: 0; bottom: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 0 0 18px 18px;
+  border-color: transparent transparent rgba(247, 247, 242, 0.6) transparent;
+  animation: peek-wait 1.4s ease-in-out infinite;
+}
+@keyframes peek-wait {
+  0%, 100% { border-width: 0 0 14px 14px; opacity: 0.55; }
+  50% { border-width: 0 0 24px 24px; opacity: 0.9; }
+}
+
+/* только что выложенная карта: лёгкая вспышка-тень не нужна — анимацию ведёт WAAPI */
+.card--dealt { animation: card-settle 0.32s ease-out both; }
+@keyframes card-settle {
+  from { transform: translateY(-4px) rotate(-1.5deg); }
+  to { transform: none; }
+}
+
+/* подсветка выигравшей / проигравшей руки */
+.hand--win .card-face--front { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 0 3px rgba(0, 0, 0, 0.45), var(--shadow-card); }
+.hand--lose .card-face--front { filter: saturate(0.72) brightness(0.9); }
+.hand--push .card-face--front { box-shadow: 0 0 0 2px rgba(247, 247, 242, 0.6), 0 0 0 3px rgba(0, 0, 0, 0.45), var(--shadow-card); }
+.hand--active .cards-row { filter: drop-shadow(0 0 0 transparent); }
+
+/* ============ Фишки ============ */
+.chip {
+  --chip-size: 44px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--chip-size);
+  height: var(--chip-size);
+  border-radius: var(--r-chip);
+  background:
+    conic-gradient(from 22.5deg,
+      var(--chip-mid) 0 45deg, var(--chip-base) 0 90deg,
+      var(--chip-mid) 0 135deg, var(--chip-base) 0 180deg,
+      var(--chip-mid) 0 225deg, var(--chip-base) 0 270deg,
+      var(--chip-mid) 0 315deg, var(--chip-base) 0 360deg);
+  box-shadow: var(--shadow-chip);
+  color: #FFF8EC;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: calc(var(--chip-size) * 0.3);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.22), transparent 55%),
+    var(--chip-base);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3) inset, 0 1px 0 rgba(255, 255, 255, 0.15) inset;
+}
+.chip > span { position: relative; z-index: 1; }
+
+.chip[data-denom="10"]   { --chip-base: #3C6E78; --chip-mid: #E9E2D2; }
+.chip[data-denom="50"]   { --chip-base: #B0463A; --chip-mid: #F0E4D2; }
+.chip[data-denom="100"]  { --chip-base: #2B3138; --chip-mid: #D9D2C4; }
+.chip[data-denom="500"]  { --chip-base: #4E6B4B; --chip-mid: #EFE6D3; }
+.chip[data-denom="1000"] { --chip-base: #B8955A; --chip-mid: #2A1A14; color: #231509; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3); }
+
+/* альтернативные наборы фишек за жетоны */
+[data-chipset="jade"] .chip[data-denom="10"]   { --chip-base: #2F5D57; --chip-mid: #E4E0D2; }
+[data-chipset="jade"] .chip[data-denom="50"]  { --chip-base: #7A3B4F; --chip-mid: #EFE2D4; }
+[data-chipset="jade"] .chip[data-denom="100"] { --chip-base: #1D2A2C; --chip-mid: #CFC8B8; }
+[data-chipset="jade"] .chip[data-denom="500"] { --chip-base: #355E4E; --chip-mid: #E8E0CD; }
+[data-chipset="jade"] .chip[data-denom="1000"] { --chip-base: #C9A66B; --chip-mid: #1E2B28; color: #1B1207; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3); }
+[data-chipset="ivory"] .chip[data-denom="10"]   { --chip-base: #8C7A66; --chip-mid: #F3EBDD; }
+[data-chipset="ivory"] .chip[data-denom="50"]   { --chip-base: #9B5E4E; --chip-mid: #F3EBDD; }
+[data-chipset="ivory"] .chip[data-denom="100"]  { --chip-base: #3A3836; --chip-mid: #F3EBDD; }
+[data-chipset="ivory"] .chip[data-denom="500"]  { --chip-base: #5E6652; --chip-mid: #F1E9DA; }
+[data-chipset="ivory"] .chip[data-denom="1000"] { --chip-base: #D8CBB4; --chip-mid: #4A3528; color: #2A1D14; text-shadow: none; }
+[data-chipset="noir"] .chip[data-denom="10"]   { --chip-base: #1F1F22; --chip-mid: #C8372D; color: #FFF8EC; }
+[data-chipset="noir"] .chip[data-denom="50"]   { --chip-base: #2B2B30; --chip-mid: #E9E2D2; color: #FFF8EC; }
+[data-chipset="noir"] .chip[data-denom="100"]  { --chip-base: #141416; --chip-mid: #B8955A; color: #FFF4DE; }
+[data-chipset="noir"] .chip[data-denom="500"]  { --chip-base: #3A1C1A; --chip-mid: #D6C7B2; color: #FFF8EC; }
+[data-chipset="noir"] .chip[data-denom="1000"] { --chip-base: #D6B77E; --chip-mid: #1A1210; color: #1B1207; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3); }
+
+.chip--sm { --chip-size: 30px; font-size: 11px; }
+.chip--xs { --chip-size: 22px; font-size: 9px; }
+.chip--btn {
+  --chip-size: 52px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: transform var(--t-fast) ease, filter var(--t-fast) ease;
+}
+.chip--btn:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.08); }
+.chip--btn:active:not(:disabled) { transform: translateY(1px); }
+.chip--btn:disabled { opacity: 0.38; filter: grayscale(0.4); cursor: not-allowed; }
+.chip--btn:focus-visible { box-shadow: var(--focus), var(--shadow-chip); }
+
+/* стопка/ряд фишек на ставке */
+.chip-stack { display: inline-flex; align-items: center; }
+.chip-stack .chip { margin-left: -9px; }
+.chip-stack .chip:first-child { margin-left: 0; }
+.chip-more { font-size: 0.78rem; color: var(--text-muted); margin-left: var(--s1); font-variant-numeric: tabular-nums; }
+
+/* летящие клоны для анимаций */
+.fx-card, .fx-chip {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.fx-card { perspective: 900px; }
+.fx-card .card-inner { transition: none; }
+.fx-chip { z-index: 85; }
+/* цель перелёта прячется, пока клон в воздухе */
+.fx-incoming { opacity: 0 !important; }
+
+/* рубашки-миниатюры для настроек и превью наборов фишек */
+.mini-back { position: relative; overflow: hidden; background: var(--paper); }
+.mini-back svg { width: 100%; height: 100%; display: block; }
+.mini-back[data-back="classic"] svg .back-base { fill: #8E2B25; }
+.mini-back[data-back="emerald"] svg .back-base { fill: #12474A; }
+.mini-back[data-back="midnight"] svg .back-base { fill: #1F2B3A; }
+.mini-back[data-back="ivory"] svg .back-base { fill: #D8CBB4; }
+.mini-back[data-back="charcoal"] svg .back-base { fill: #262220; }
+.mini-back svg .back-line { stroke: #F7F7F2; stroke-opacity: 0.42; }
+.mini-back[data-back="ivory"] svg .back-line { stroke: #4A3528; stroke-opacity: 0.55; }
+.mini-back svg .back-frame { stroke: #F7F7F2; stroke-opacity: 0.8; }
+.mini-back[data-back="ivory"] svg .back-frame { stroke: #4A3528; stroke-opacity: 0.85; }
+.mini-back svg .back-medallion { fill: #F7F7F2; fill-opacity: 0.14; stroke: #F7F7F2; stroke-opacity: 0.7; }
+.mini-back[data-back="ivory"] svg .back-medallion { fill: #4A3528; fill-opacity: 0.1; stroke: #4A3528; }
+.mini-chip { display: inline-flex; align-items: center; height: 42px; }
+.mini-chip .chip { margin-left: -10px; }
+.mini-chip .chip:first-child { margin-left: 0; }
+.mini-chip .chip[data-denom="500"] { display: none; }

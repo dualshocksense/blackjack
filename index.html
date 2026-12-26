@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Блэкджек-клуб — настольный блэкджек на 1–6 игроков</title>
+  <meta name="description" content="Закрытый карточный клуб: блэкджек на 1–6 игроков с друзьями по коду комнаты. Шуз из 6 колод, честные правила, страховка, сплиты и побочные ставки. Фишки только игровые.">
+  <meta name="theme-color" content="#12474A">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Блэкджек-клуб">
+  <meta property="og:description" content="Стол на шесть мест: блэкджек платит 3 к 2. Играйте с друзьями по коду комнаты.">
+  <meta property="og:image" content="./og-image.svg">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/cards.css">
+  <link rel="stylesheet" href="./css/table.css">
+  <link rel="stylesheet" href="./css/panels.css">
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <section id="entry" class="entry" aria-label="Вход за стол">
+      <div class="entry-panel">
+        <div class="entry-brand">
+          <svg class="entry-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="7" y="5" width="26" height="36" rx="3" fill="#F7F7F2" transform="rotate(-8 20 23)"/>
+            <rect x="15" y="7" width="26" height="36" rx="3" fill="#F7F7F2" stroke="#2A1A14" stroke-width="1.5"/>
+            <text x="20" y="22" font-family="Georgia, serif" font-weight="700" font-size="14" fill="#C8372D">A</text>
+            <text x="27" y="30" font-family="Georgia, serif" font-size="12" fill="#C8372D">♥</text>
+          </svg>
+          <span>Блэкджек-клуб</span>
+        </div>
+        <p class="entry-lead">Стол на шесть мест. Блэкджек платит 3 к 2, дилер останавливается на всех 17.</p>
+        <label class="field" for="entry-name">
+          <span>Ваше имя за столом</span>
+          <input id="entry-name" name="name" maxlength="20" autocomplete="nickname" placeholder="Например, Анна" enterkeyhint="go">
+        </label>
+        <button id="btn-open" class="btn btn--primary btn--wide" type="button">Открыть стол</button>
+        <div class="entry-or"><span>или войти по коду</span></div>
+        <form id="entry-join" class="entry-join" novalidate>
+          <input id="entry-code" name="code" maxlength="6" placeholder="Код стола" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Код стола">
+          <button class="btn btn--wood" type="submit">Войти</button>
+        </form>
+        <div class="entry-quiet">
+          <button id="btn-solo" class="btn btn--ghost" type="button">Играть одному</button>
+          <button id="btn-rules" class="btn btn--ghost" type="button">Правила</button>
+        </div>
+        <p id="entry-error" class="entry-error" role="alert" hidden></p>
+      </div>
+      <p class="entry-foot">Фишки и ставки здесь только игровые. Стол живёт в браузере ведущего.</p>
+    </section>
+
+    <section id="game" class="game" aria-label="Игровой стол" hidden>
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="topbar-title">Блэкджек-клуб</span>
+          <span class="topbar-room" id="room-chip" hidden></span>
+        </div>
+        <div class="topbar-mid" id="topbar-status" aria-live="polite"></div>
+        <nav class="topbar-actions" aria-label="Управление столом">
+          <button id="btn-invite" class="icon-btn" type="button" title="Скопировать приглашение" aria-label="Скопировать приглашение" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h9M9 8h9M9 16h9M5 8h.01M5 12h.01M5 16h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btn-seal" class="icon-btn" type="button" title="Печать шуза" aria-label="Печать шуза">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btn-tokens" class="icon-btn" type="button" title="Жетоны и серии" aria-label="Жетоны и серии">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 15l-1.5 5 5-2.5 5 2.5-1.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btn-chat" class="icon-btn" type="button" title="Чат и реакции" aria-label="Чат и реакции" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 4v-4H6.5A2.5 2.5 0 014 13.5v-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span class="icon-badge" id="chat-badge" hidden></span>
+          </button>
+          <button id="btn-sound" class="icon-btn" type="button" title="Звук" aria-label="Звук" aria-pressed="true"></button>
+          <button id="btn-settings" class="icon-btn" type="button" title="Настройки" aria-label="Настройки">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btn-help" class="icon-btn" type="button" title="Правила и выплаты" aria-label="Правила и выплаты">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9.2a2.6 2.6 0 015.1.7c0 1.8-2.6 2-2.6 3.6M12 16.8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btn-leave" class="btn btn--ghost btn--small" type="button" title="Выйти из-за стола">Выйти</button>
+        </nav>
+      </header>
+
+      <main class="stage" id="stage">
+        <div class="table-shell" id="table-shell">
+          <div class="table-rail">
+            <div class="table-felt" id="table-felt">
+              <svg class="felt-arc" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <defs>
+                  <path id="felt-arc-path" d="M 150 470 A 430 430 0 0 1 850 470"/>
+                </defs>
+                <text class="felt-arc-text"><textPath href="#felt-arc-path" startOffset="50%" text-anchor="middle">Блэкджек платит 3 к 2. Дилер останавливается на всех 17</textPath></text>
+              </svg>
+
+              <div class="dealer-zone" id="dealer-zone">
+                <div class="dealer-plate">
+                  <span class="dealer-name">Дилер</span>
+                  <span class="dealer-value" id="dealer-value"></span>
+                </div>
+                <div class="dealer-cards cards-row" id="dealer-cards"></div>
+              </div>
+
+              <div class="shoe" id="shoe" role="img" aria-label="Шуз из шести колод">
+                <svg viewBox="0 0 74 92" aria-hidden="true">
+                  <rect x="6" y="8" width="62" height="80" rx="6" fill="#1B100C" stroke="#3B2A21" stroke-width="2"/>
+                  <rect x="14" y="4" width="46" height="72" rx="4" fill="#8F2E26" stroke="#F7F7F2" stroke-width="2.5"/>
+                  <path d="M22 14l30 52M52 14L22 66M14 40h46" stroke="#F7F7F2" stroke-opacity=".35" stroke-width="1.6"/>
+                  <rect x="10" y="62" width="54" height="22" rx="4" fill="#2A1A14"/>
+                  <rect x="34" y="70" width="6" height="6" rx="3" fill="#B8955A"/>
+                </svg>
+                <span class="shoe-count" id="shoe-count"></span>
+              </div>
+
+              <div class="seat-map" id="seats"></div>
+
+              <div class="table-center" id="table-center">
+                <div class="table-limits" id="table-limits" aria-label="Лимиты стола"></div>
+                <div class="phase-banner" id="phase-banner" hidden></div>
+                <div class="dealer-say" id="dealer-say" aria-live="polite"></div>
+              </div>
+
+              <div class="table-overlay" id="table-overlay" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="reaction-layer" id="reaction-layer" aria-hidden="true"></div>
+      </main>
+
+      <footer class="dock" id="dock">
+        <div class="dock-inner">
+          <div class="dock-info" id="dock-info"></div>
+          <div class="dock-controls" id="controls"></div>
+        </div>
+      </footer>
+
+      <aside class="chat-drawer" id="chat-drawer" aria-label="Чат за столом" hidden>
+        <div class="chat-head">
+          <span class="chat-title">Чат за столом</span>
+          <button class="icon-btn icon-btn--small" id="btn-chat-close" type="button" aria-label="Закрыть чат" title="Закрыть">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="chat-messages" id="chat-messages" role="log" aria-live="polite"></div>
+        <div class="chat-reactions" id="chat-reactions" aria-label="Реакции"></div>
+        <form class="chat-form" id="chat-form">
+          <input id="chat-input" maxlength="200" placeholder="Сообщение до 200 символов" autocomplete="off" aria-label="Сообщение в чат">
+          <button class="btn btn--primary btn--small" type="submit">Отправить</button>
+        </form>
+        <div class="chat-quick" id="chat-quick" aria-label="Быстрые фразы"></div>
+      </aside>
+
+      <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+      <div class="modal-root" id="modal-root"></div>
+      <div class="sr-only" id="aria-live" aria-live="assertive" aria-atomic="true"></div>
+    </section>
+  </div>
+
+  <noscript>Для игры нужен включённый JavaScript.</noscript>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

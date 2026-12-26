@@ -1,0 +1,5 @@
+# временные файлы проверок
+*-out.txt
+*.log
+imports.txt
+.tmp-*.txt
